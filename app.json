@@ -43,6 +43,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4ccb6546-b3ec-4e76-95ad-53809709f85a"
+      }
+    },
+    "owner": "chitha_srinath"
   }
 }
