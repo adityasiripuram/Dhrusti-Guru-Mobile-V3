@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { z } from "zod";
+import { useAuth } from "../contexts/AuthContext";
 
 const loginSchema = z.object({
   email: z
@@ -31,6 +32,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
   const router = useRouter();
+  const { login } = useAuth();
 
   const validate = () => {
     const result = loginSchema.safeParse({ email, password });
@@ -53,10 +55,8 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      // Replace with your actual auth logic
-      await new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Invalid credentials.")), 1500),
-      );
+      await login(email, password);
+      // Navigation will be handled by the layout
     } catch (err) {
       setServerError(err.message || "Something went wrong. Please try again.");
     } finally {
@@ -136,7 +136,7 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Don&#39;t have an account? </Text>
+          <Text style={styles.footerText}>Don&apos;t have an account? </Text>
           <TouchableOpacity onPress={() => router.push("/(auth)/register")}>
             <Text style={styles.linkText}>Sign Up</Text>
           </TouchableOpacity>

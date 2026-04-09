@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { z } from "zod";
+import { useAuth } from "../contexts/AuthContext";
 
 const registerSchema = z
   .object({
@@ -38,6 +39,7 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
   const router = useRouter();
+  const { signup } = useAuth();
 
   const validate = () => {
     const result = registerSchema.safeParse({
@@ -64,10 +66,8 @@ export default function RegisterScreen() {
 
     setLoading(true);
     try {
-      // Replace with your actual auth logic
-      await new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Registration failed.")), 1500),
-      );
+      await signup(email, password);
+      // Navigation will be handled by the layout
     } catch (err) {
       setServerError(err.message || "Something went wrong. Please try again.");
     } finally {
