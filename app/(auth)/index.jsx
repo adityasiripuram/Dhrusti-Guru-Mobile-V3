@@ -38,7 +38,7 @@ export default function LoginScreen() {
     const result = loginSchema.safeParse({ email, password });
     if (!result.success) {
       const fieldErrors = {};
-      result.error.errors.forEach((err) => {
+      result.error.issues.forEach((err) => {
         const field = err.path[0];
         if (!fieldErrors[field]) fieldErrors[field] = err.message;
       });
@@ -58,7 +58,11 @@ export default function LoginScreen() {
       await login(email, password);
       // Navigation will be handled by the layout
     } catch (err) {
-      setServerError(err.message || "Something went wrong. Please try again.");
+      setServerError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -78,7 +82,7 @@ export default function LoginScreen() {
 
         {serverError ? (
           <View style={styles.serverError}>
-            <Text style={styles.serverErrorText}>⚠ {serverError}</Text>
+            <Text style={styles.serverErrorText}>{serverError}</Text>
           </View>
         ) : null}
 

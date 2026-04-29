@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -10,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { z } from "zod";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -49,7 +49,7 @@ export default function RegisterScreen() {
     });
     if (!result.success) {
       const fieldErrors = {};
-      result.error.errors.forEach((err) => {
+      (result.error?.errors || []).forEach((err) => {
         const field = err.path[0];
         if (!fieldErrors[field]) fieldErrors[field] = err.message;
       });

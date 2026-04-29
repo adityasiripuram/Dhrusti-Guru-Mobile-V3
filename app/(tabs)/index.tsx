@@ -1,103 +1,184 @@
-import React from "react";
-import {
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { useAuth } from "../contexts/AuthContext";
+import { Feather } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { AppShell } from "../components/AppShell";
+import { Card, IconBadge, StatCard, colors } from "../components/Ui";
+import { teachers } from "../data/teachers";
+import { apiService, DashboardSummary } from "../services/api";
 
-export default function HomeScreen() {
-  const { user, logout } = useAuth();
+const fallbackSummary: DashboardSummary = {
+  totalTeachers: teachers.length - 1,
+  checkedIn: 0,
+  checkedOut: 0,
+  avgHours: 0,
+};
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
-  };
+const quickActions = [
+  {
+    title: "Check-In",
+    subtitle: "Scan teacher face for check-in",
+    href: "/(tabs)/check-in",
+    icon: "user-check" as const,
+    tone: "green" as const,
+  },
+  {
+    title: "Check-Out",
+    subtitle: "Record teacher departure",
+    href: "/(tabs)/check-out",
+    icon: "user-minus" as const,
+    tone: "orange" as const,
+  },
+  {
+    title: "Register Teacher",
+    subtitle: "Add new teacher to the system",
+    href: "/(tabs)/register-teacher",
+    icon: "user-plus" as const,
+    tone: "purple" as const,
+  },
+  {
+    title: "View Reports",
+    subtitle: "Attendance analytics & export",
+    href: "/(tabs)/reports",
+    icon: "file-text" as const,
+    tone: "red" as const,
+  },
+];
+
+export default function DashboardScreen() {
+  const [summary, setSummary] = useState(fallbackSummary);
+  const router = useRouter();
+
+  useEffect(() => {
+    apiService
+      .getDashboardSummary()
+      .then(setSummary)
+      .catch(() => setSummary(fallbackSummary));
+  }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.welcomeText}>Welcome to Dhrusti!</Text>
-        {user && <Text style={styles.userText}>Hello, {user.email}</Text>}
+    <AppShell title="Reception Dashboard">
+      <StatCard
+        icon="users"
+        tone="purple"
+        value={summary.totalTeachers}
+        label="Total Teachers"
+      />
+      <StatCard
+        icon="user-check"
+        tone="green"
+        value={summary.checkedIn}
+        label="Checked In"
+      />
+      <StatCard
+        icon="user-minus"
+        tone="orange"
+        value={summary.checkedOut}
+        label="Checked Out"
+      />
+      <StatCard
+        icon="clock"
+        tone="red"
+        value={`${summary.avgHours}h`}
+        label="Avg Hours"
+      />
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Dashboard</Text>
-          <Text style={styles.cardText}>
-            You have successfully logged in to your account.
-          </Text>
-        </View>
-
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <Text style={styles.logoutButtonText}>Logout</Text>
-        </TouchableOpacity>
+      <Text style={styles.heading}>Quick Actions</Text>
+      <View style={styles.actions}>
+        {quickActions.map((action) => (
+          <TouchableOpacity
+            key={action.href}
+            onPress={() => router.push(action.href as never)}
+            style={styles.action}
+          >
+            <IconBadge name={action.icon} tone={action.tone} />
+            <View style={styles.actionText}>
+              <Text style={styles.actionTitle}>{action.title}</Text>
+              <Text style={styles.actionSubtitle}>{action.subtitle}</Text>
+            </View>
+            <Feather name="chevron-right" size={30} color="#6b7280" />
+          </TouchableOpacity>
+        ))}
       </View>
-    </SafeAreaView>
+
+      <Card>
+        <View style={styles.activityHeader}>
+          <Text style={styles.cardTitle}>Today&apos;s Activity</Text>
+          <Text style={styles.pill}>Mar 17, 2026</Text>
+        </View>
+        <View style={styles.emptyActivity}>
+          <Feather name="clock" size={54} color="#c3c8d1" />
+          <Text style={styles.emptyText}>No attendance activity yet</Text>
+        </View>
+      </Card>
+    </AppShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
+  heading: {
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: "900",
+    marginTop: 10,
   },
-  content: {
-    flex: 1,
-    padding: 20,
-    justifyContent: "center",
-  },
-  welcomeText: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#1a1a1a",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  userText: {
-    fontSize: 16,
-    color: "#666",
-    textAlign: "center",
-    marginBottom: 40,
-  },
-  card: {
+  actions: {
+    gap: 0,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    overflow: "hidden",
     backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 30,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 3.84,
-    elevation: 5,
+  },
+  action: {
+    minHeight: 110,
+    paddingHorizontal: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  actionText: {
+    flex: 1,
+  },
+  actionTitle: {
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: "900",
+  },
+  actionSubtitle: {
+    color: colors.muted,
+    fontSize: 19,
+    marginTop: 4,
+  },
+  activityHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   cardTitle: {
-    fontSize: 20,
-    fontWeight: "600",
-    color: "#1a1a1a",
-    marginBottom: 10,
+    color: colors.text,
+    fontSize: 24,
+    fontWeight: "900",
   },
-  cardText: {
-    fontSize: 16,
-    color: "#666",
-    lineHeight: 24,
+  pill: {
+    color: colors.muted,
+    backgroundColor: "#eef0f5",
+    borderRadius: 8,
+    overflow: "hidden",
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    fontSize: 18,
   },
-  logoutButton: {
-    backgroundColor: "#e74c3c",
-    borderRadius: 12,
-    paddingVertical: 16,
+  emptyActivity: {
+    minHeight: 150,
     alignItems: "center",
-    marginTop: 20,
+    justifyContent: "center",
+    gap: 12,
   },
-  logoutButtonText: {
-    color: "#fff",
-    fontWeight: "600",
-    fontSize: 16,
+  emptyText: {
+    color: colors.muted,
+    fontSize: 18,
   },
 });

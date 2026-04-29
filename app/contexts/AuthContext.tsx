@@ -1,11 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import * as SecureStore from "expo-secure-store";
 import { apiService } from "../services/api";
+import { authStorage } from "../services/authStorage";
 
 interface User {
   id: string;
   email: string;
-  // Add other user properties as needed
+  name?: string;
+  role?: string;
+  branchId?: string;
 }
 
 interface AuthContextType {
@@ -35,8 +37,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const initializeAuth = async () => {
     try {
-      const storedToken = await SecureStore.getItemAsync(TOKEN_KEY);
-      const storedUser = await SecureStore.getItemAsync(USER_KEY);
+      const storedToken = await authStorage.getItem(TOKEN_KEY);
+      const storedUser = await authStorage.getItem(USER_KEY);
 
       if (storedToken && storedUser) {
         setToken(storedToken);
@@ -56,14 +58,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
       });
 
-      // The API returns { accessToken: string } directly
-      if (response && response.accessToken) {
-        const newToken = response.accessToken;
-        // For now, create a mock user object since login doesn't return user data
-        const userData = { email, id: "user_id" }; // You might want to decode JWT or make another API call
+      const newToken = response?.accessToken || response?.token;
 
-        await SecureStore.setItemAsync(TOKEN_KEY, newToken);
-        await SecureStore.setItemAsync(USER_KEY, JSON.stringify(userData));
+      if (newToken) {
+        const userData = response.user ?? { email, id: email };
+
+        await authStorage.setItem(TOKEN_KEY, newToken);
+        await authStorage.setItem(USER_KEY, JSON.stringify(userData));
 
         setToken(newToken);
         setUser(userData);
@@ -90,8 +91,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const mockToken = `mock_token_${Date.now()}`;
         const userData = response;
 
-        await SecureStore.setItemAsync(TOKEN_KEY, mockToken);
-        await SecureStore.setItemAsync(USER_KEY, JSON.stringify(userData));
+        await authStorage.setItem(TOKEN_KEY, mockToken);
+        await authStorage.setItem(USER_KEY, JSON.stringify(userData));
 
         setToken(mockToken);
         setUser(userData);
@@ -105,8 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
-      await SecureStore.deleteItemAsync(USER_KEY);
+      await authStorage.deleteItem(TOKEN_KEY);
+      await authStorage.deleteItem(USER_KEY);
       setToken(null);
       setUser(null);
     } catch (error) {
@@ -120,7 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (response && response.accessToken) {
         const newToken = response.accessToken;
-        await SecureStore.setItemAsync(TOKEN_KEY, newToken);
+        await authStorage.setItem(TOKEN_KEY, newToken);
         setToken(newToken);
       } else {
         // If refresh fails, logout
