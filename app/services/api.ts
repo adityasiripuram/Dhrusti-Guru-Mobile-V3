@@ -2,9 +2,9 @@ import type { Teacher } from "../data/teachers";
 import { authStorage } from "./authStorage";
 
 
-const API_BASE_URL = process.env.API_BASE_URL;
-const TOKEN_KEY = process.env.TOKEN_KEY ?? "auth_token";
-const DEFAULT_BRANCH_ID = process.env.DEFAULT_BRANCH_ID ?? "";
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
+const TOKEN_KEY = process.env.EXPO_PUBLIC_TOKEN_KEY ?? "auth_token";
+const DEFAULT_BRANCH_ID = process.env.EXPO_PUBLIC_DEFAULT_BRANCH_ID ?? "";
 
 export interface LoginRequest {
   email: string;
@@ -177,7 +177,7 @@ class ApiService {
   }
 
   async signup(userData: SignupRequest): Promise<SignupResponse> {
-    return this.request<SignupResponse>("/signup", {
+    return this.request<SignupResponse>("/api/admin/signup", {
       method: "POST",
       body: JSON.stringify(userData),
     });

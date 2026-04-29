@@ -91,7 +91,7 @@ export function AppShell({
                 <Feather name="smile" size={30} color="#fff" />
               </View>
               <View style={styles.brandText}>
-                <Text style={styles.brandTitle}>FaceTrack</Text>
+                <Text style={styles.brandTitle}>Dhrusti-Guru</Text>
                 <Text style={styles.brandSubtitle}>Attendance System</Text>
               </View>
               <TouchableOpacity

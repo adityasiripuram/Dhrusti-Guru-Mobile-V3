@@ -25,6 +25,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const TOKEN_KEY = "auth_token";
 const USER_KEY = "user_data";
+const DEFAULT_BRANCH_ID = process.env.EXPO_PUBLIC_DEFAULT_BRANCH_ID ?? "";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -82,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         password,
         name: email.split("@")[0], // Simple name extraction from email
-        branchId: "efe2376c-36b1-4167-931c-da0449c58cb0", // Placeholder branch ID, adjust as needed
+        branchId: DEFAULT_BRANCH_ID.toString(), // Placeholder branch ID, adjust as needed
       });
 
       // The API returns the user object directly on success

@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { AppShell } from "../components/AppShell";
-import { Card, IconBadge, StatCard, colors } from "../components/Ui";
+import { Card, colors, IconBadge, StatCard } from "../components/Ui";
 import { teachers } from "../data/teachers";
 import { apiService, DashboardSummary } from "../services/api";
 
@@ -57,7 +57,7 @@ export default function DashboardScreen() {
   }, []);
 
   return (
-    <AppShell title="Reception Dashboard">
+    <AppShell title="Dashboard">
       <StatCard
         icon="users"
         tone="purple"
