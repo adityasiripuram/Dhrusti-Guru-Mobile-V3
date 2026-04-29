@@ -1,10 +1,10 @@
 import type { Teacher } from "../data/teachers";
 import { authStorage } from "./authStorage";
 
-// const API_BASE_URL = "http://192.168.29.71:4200/api/admin";
-const API_BASE_URL = "https://dhrusti-guru-backend.onrender.com";
-const TOKEN_KEY = "auth_token";
-const DEFAULT_BRANCH_ID = "5f49f7d8-d550-4cde-b84e-8cabfbe1c083";
+
+const API_BASE_URL = process.env.API_BASE_URL;
+const TOKEN_KEY = process.env.TOKEN_KEY ?? "auth_token";
+const DEFAULT_BRANCH_ID = process.env.DEFAULT_BRANCH_ID ?? "";
 
 export interface LoginRequest {
   email: string;
