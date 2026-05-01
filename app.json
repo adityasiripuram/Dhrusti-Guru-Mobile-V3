@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "dhrusti-mobile",
-    "slug": "dhrusti-mobile",
+    "slug": "dhrusti-guru-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.adityasiripuram.dhrustigurumobile",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +23,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.adityasiripuram.dhrustigurumobile"
     },
     "web": {
       "output": "static",
@@ -48,9 +53,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "4ccb6546-b3ec-4e76-95ad-53809709f85a"
+        "projectId": "7c58e128-4cba-4f35-ae9c-a41a82f3d8e4"
       }
     },
-    "owner": "chitha_srinath"
+    "owner": "adityasiripuram"
   }
 }
